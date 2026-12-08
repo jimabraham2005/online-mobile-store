@@ -1,0 +1,80 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block title %}Manage Customers - MobileHub Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-2 pb-3 mb-4 border-bottom">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Customer Management</h2>
+        <p class="text-muted small mb-0">Directory of registered store users, order histories, and contact profiles.</p>
+    </div>
+</div>
+
+<!-- Search Form -->
+<div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4">
+    <form method="GET" class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="Search by customer name, email, or username..." value="{{ query|default:'' }}">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-dark btn-sm rounded-pill w-100">Search</button>
+        </div>
+        {% if query %}
+            <div class="col-md-2">
+                <a href="{% url 'dashboard:customers' %}" class="btn btn-light border btn-sm rounded-pill w-100">Clear</a>
+            </div>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Customers Table -->
+<div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Joined</th>
+                    <th class="text-center">Orders</th>
+                    <th>Total Spent</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-soft-primary p-2 text-primary fw-bold text-center" style="width: 40px; height: 40px;">
+                                    {{ c.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">{{ c.get_full_name|default:c.username }}</div>
+                                    <div class="small text-muted">@{{ c.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="small">{{ c.email|default:'-' }}</td>
+                        <td class="small">{{ c.profile.phone|default:'-' }}</td>
+                        <td class="small text-muted">{{ c.date_joined|date:"M d, Y" }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border">{{ c.order_count }}</span>
+                        </td>
+                        <td class="fw-bold text-primary">
+                            ₹{{ c.total_spend|default:'0.00' }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No customers registered yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

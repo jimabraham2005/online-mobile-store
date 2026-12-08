@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - Online Mobile Store{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Sidebar Account Card -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white mb-4">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3 fw-bold" style="width: 80px; height: 80px; font-size: 2rem;">
+                    {{ user.username|slice:":1"|upper }}
+                </div>
+                <h5 class="fw-bold text-dark mb-1">{{ user.get_full_name|default:user.username }}</h5>
+                <p class="text-muted small mb-3">{{ user.email }}</p>
+
+                <div class="border-top pt-3 text-start">
+                    <div class="d-flex justify-content-between small py-1">
+                        <span class="text-secondary">Username:</span>
+                        <span class="fw-semibold">{{ user.username }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small py-1">
+                        <span class="text-secondary">Account Role:</span>
+                        <span class="badge {% if user.is_staff %}bg-danger{% else %}bg-primary{% endif %}">
+                            {% if user.is_staff %}Administrator{% else %}Customer{% endif %}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between small py-1">
+                        <span class="text-secondary">Total Orders:</span>
+                        <span class="fw-bold text-primary">{{ total_orders }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small py-1">
+                        <span class="text-secondary">Member Since:</span>
+                        <span class="fw-semibold">{{ user.date_joined|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-grid gap-2">
+                    <a href="{% url 'products:wishlist' %}" class="btn btn-outline-danger rounded-3">
+                        <i class="bi bi-heart-fill me-1"></i> My Saved Wishlist ({{ wishlist_count }})
+                    </a>
+                    <a href="{% url 'cart:cart_detail' %}" class="btn btn-outline-secondary rounded-3">
+                        <i class="bi bi-cart3 me-1"></i> My Shopping Cart ({{ cart_count }})
+                    </a>
+                    <a href="{% url 'orders:order_list' %}" class="btn btn-outline-primary rounded-3">
+                        <i class="bi bi-box-seam me-1"></i> View Order History
+                    </a>
+                    {% if user.is_staff %}
+                        <div class="border-top pt-3 mt-2">
+                            <div class="text-uppercase text-secondary fw-bold small mb-2 d-flex align-items-center gap-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                <i class="bi bi-shield-shaded text-warning"></i> Store Administration
+                            </div>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'dashboard:orders' %}" class="btn btn-outline-success rounded-3 text-start d-flex align-items-center justify-content-between">
+                                    <span><i class="bi bi-cart-check-fill me-2"></i> Order Management</span>
+                                    <span class="badge bg-success small">Orders</span>
+                                </a>
+                                <a href="{% url 'dashboard:customers' %}" class="btn btn-outline-warning text-dark rounded-3 text-start d-flex align-items-center justify-content-between">
+                                    <span><i class="bi bi-people-fill me-2"></i> Customer Management</span>
+                                    <span class="badge bg-warning text-dark small">Users</span>
+                                </a>
+                                <a href="{% url 'dashboard:home' %}" class="btn btn-dark rounded-3 text-start">
+                                    <i class="bi bi-speedometer2 me-2"></i> Admin Dashboard Overview
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Profile Form & Recent Activity -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                <h4 class="fw-bold text-dark mb-1">Account & Shipping Details</h4>
+                <p class="text-muted small mb-4">Update your contact information and default delivery address.</p>
+
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-secondary">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-secondary">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-secondary">Email Address</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-secondary">Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-secondary">Street Address</label>
+                            {{ form.address }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-secondary">City</label>
+                            {{ form.city }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-secondary">State / Province</label>
+                            {{ form.state }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-secondary">Postal Code</label>
+                            {{ form.postal_code }}
+                        </div>
+
+                        <div class="col-12 mt-4 text-end">
+                            <button type="submit" class="btn btn-primary px-4 py-2 rounded-3 fw-semibold">
+                                Save Profile Changes
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Recent Orders Snippet -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-dark mb-0">Recent Orders</h5>
+                    <a href="{% url 'orders:order_list' %}" class="small text-primary fw-semibold text-decoration-none">View All</a>
+                </div>
+
+                {% if recent_orders %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                    <tr>
+                                        <td class="fw-bold">{{ order.order_number }}</td>
+                                        <td class="small text-muted">{{ order.created_at|date:"M d, Y" }}</td>
+                                        <td class="fw-bold text-primary">₹{{ order.total_amount }}</td>
+                                        <td>
+                                            <span class="badge {{ order.status_badge_class }}">{{ order.status }}</span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'orders:order_detail' order_number=order.order_number %}" class="btn btn-sm btn-light border">
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-box2 fs-2 d-block mb-2"></i>
+                        No orders placed yet. <a href="{% url 'products:product_list' %}" class="text-primary">Start shopping</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

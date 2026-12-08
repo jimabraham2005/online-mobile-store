@@ -1,0 +1,37 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Django: Run MobileHub Server",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "runserver",
+                "127.0.0.1:8000"
+            ],
+            "django": true,
+            "justMyCode": true,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Django: Run Tests",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "test",
+                "store_project"
+            ],
+            "django": true,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Python: Seed Database",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/seed_data.py",
+            "console": "integratedTerminal"
+        }
+    ]
+}

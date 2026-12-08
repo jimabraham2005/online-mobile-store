@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Simulated Payment Gateway - MobileHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <div class="text-center mb-4">
+                    <div class="badge bg-soft-primary p-3 rounded-circle mb-3">
+                        <i class="bi bi-shield-check fs-2 text-primary"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-1">Simulated Payment Gateway</h3>
+                    <p class="text-muted small">Order Reference: <strong class="text-primary">{{ order.order_number }}</strong></p>
+                    <div class="fs-3 fw-bold text-dark my-2">Amount: ₹{{ order.total_amount }}</div>
+                    <span class="badge bg-light border text-secondary px-3 py-2">Method: {{ payment.payment_method }}</span>
+                </div>
+
+                {% if "Card" in payment.payment_method %}
+                    <!-- Visual Credit Card Preview -->
+                    <div class="rounded-4 p-4 mb-4 text-white shadow" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid rgba(255,255,255,0.15);">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <i class="bi bi-sim fs-3 text-warning"></i>
+                            <span class="fw-bold fs-5 tracking-wide text-primary">VISA / MASTERCARD</span>
+                        </div>
+                        <div class="fs-4 font-monospace letter-spacing mb-4 text-center" id="cardPreviewNumber">
+                            •••• •••• •••• ••••
+                        </div>
+                        <div class="d-flex justify-content-between small text-white-50">
+                            <div>
+                                <div>CARD HOLDER</div>
+                                <div class="text-white fw-bold" id="cardPreviewHolder">{{ order.full_name|upper }}</div>
+                            </div>
+                            <div>
+                                <div>EXPIRES</div>
+                                <div class="text-white fw-bold" id="cardPreviewExpiry">12/28</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mock Card Form Inputs -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-secondary">Card Number (Demo)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-credit-card"></i></span>
+                                <input type="text" class="form-control" id="cardNumberInput" placeholder="4532 8900 1234 5678" value="4532 8900 1234 5678">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-secondary">Cardholder Name</label>
+                            <input type="text" class="form-control" id="cardHolderInput" value="{{ order.full_name }}">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small fw-semibold text-secondary">Expiry</label>
+                            <input type="text" class="form-control" id="cardExpiryInput" placeholder="MM/YY" value="12/28">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small fw-semibold text-secondary">CVV</label>
+                            <input type="password" class="form-control" placeholder="123" value="789" maxlength="4">
+                        </div>
+                    </div>
+
+                {% elif "UPI" in payment.payment_method %}
+                    <!-- Demo UPI QR simulation -->
+                    <div class="text-center p-4 bg-light rounded-4 border mb-4">
+                        <div class="p-3 bg-white d-inline-block rounded-3 shadow-sm mb-3">
+                            <i class="bi bi-qr-code text-dark" style="font-size: 8rem;"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">Scan QR Code with any UPI App</h6>
+                        <p class="text-muted small mb-2">Google Pay, PhonePe, Paytm, BHIM</p>
+                        <div class="badge bg-primary px-3 py-2">UPI ID: mobilehub.store@okhdfcbank</div>
+                    </div>
+                {% endif %}
+
+                <!-- Simulated Action Buttons -->
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="d-grid gap-3">
+                        <button type="submit" name="action" value="simulate_success" class="btn btn-success btn-lg fw-bold rounded-3 shadow-sm py-3 d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-check-circle-fill"></i> Simulate Payment Success (Approve)
+                        </button>
+                        <button type="submit" name="action" value="simulate_failure" class="btn btn-outline-danger btn-sm rounded-3 py-2">
+                            <i class="bi bi-x-circle"></i> Simulate Payment Failure (Decline)
+                        </button>
+                    </div>
+                </form>
+
+                <div class="alert alert-warning small mt-4 mb-0 text-center">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    <strong>Educational Demo:</strong> This is an internal payment simulation engine. No actual credit card or bank credentials are required or processed.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

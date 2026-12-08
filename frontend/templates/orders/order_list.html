@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders - Online Mobile Store{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'products:home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'accounts:profile' %}" class="text-decoration-none">Account</a></li>
+            <li class="breadcrumb-item active" aria-current="page">My Orders</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">My Orders &amp; Tracking</h2>
+            <p class="text-muted small mb-0">Review all your previous smartphone purchases and track live delivery status.</p>
+        </div>
+        <a href="{% url 'products:product_list' %}" class="btn btn-outline-primary rounded-pill btn-sm px-3">
+            <i class="bi bi-plus me-1"></i> New Order
+        </a>
+    </div>
+
+    {% if orders %}
+        <div class="d-flex flex-column gap-3">
+            {% for order in orders %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-3 gap-2">
+                        <div>
+                            <span class="text-muted small">Order ID:</span>
+                            <span class="fw-bold text-dark ms-1 fs-5">#{{ order.order_number }}</span>
+                            <span class="text-muted small ms-3"><i class="bi bi-calendar3 me-1"></i>{{ order.created_at|date:"M d, Y - H:i" }}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge {{ order.status_badge_class }} px-3 py-2 fs-6">{{ order.status }}</span>
+                            <span class="fw-bold text-primary fs-5 ms-2">₹{{ order.total_amount }}</span>
+                        </div>
+                    </div>
+
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                {% for item in order.items.all %}
+                                    <span class="badge bg-light text-dark border p-2">
+                                        {{ item.quantity }} &times; {{ item.product_name }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                            <div class="small text-muted">
+                                <i class="bi bi-geo-alt me-1"></i> Ship to: <strong>{{ order.full_name }}</strong>, {{ order.city }}, {{ order.state }}
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <a href="{% url 'orders:order_detail' order_number=order.order_number %}" class="btn btn-primary rounded-pill px-4 btn-sm fw-semibold">
+                                View Details &amp; Track <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+            <div class="text-muted mb-3" style="font-size: 3.5rem;">
+                <i class="bi bi-box2"></i>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">You have not placed any orders yet</h4>
+            <p class="text-muted small mb-4">Start exploring our flagship mobile catalogue and place your first order!</p>
+            <div>
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                    Browse All Smartphones
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

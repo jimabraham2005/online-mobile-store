@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Order #{{ order.order_number }} - MobileHub{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3 no-print">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'products:home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'orders:order_list' %}" class="text-decoration-none">My Orders</a></li>
+            <li class="breadcrumb-item active" aria-current="page">#{{ order.order_number }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header Actions -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 no-print">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Order #{{ order.order_number }}</h2>
+            <span class="text-muted small">Placed on {{ order.created_at|date:"F d, Y at H:i" }}</span>
+        </div>
+        <div class="d-flex gap-2">
+            <button onclick="printInvoice()" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
+                <i class="bi bi-printer me-1"></i> Print Invoice
+            </button>
+            {% if order.can_cancel %}
+                <a href="{% url 'orders:cancel_order' order_number=order.order_number %}" 
+                   class="btn btn-outline-danger rounded-pill btn-sm px-3 delete-confirm-trigger"
+                   data-item-name="Order #{{ order.order_number }}"
+                   data-action-type="order">
+                    <i class="bi bi-x-circle me-1"></i> Cancel Order
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Visual Order Tracking Progress Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4 no-print">
+        <h5 class="fw-bold text-dark mb-4"><i class="bi bi-truck text-primary me-2"></i>Live Order Status Tracker</h5>
+
+        {% if order.status == 'Cancelled' %}
+            <div class="alert alert-danger py-3 d-flex align-items-center mb-0">
+                <i class="bi bi-x-octagon-fill fs-3 me-3"></i>
+                <div>
+                    <h6 class="fw-bold mb-0">This Order Has Been Cancelled</h6>
+                    <span class="small">The order was cancelled and inventory has been returned.</span>
+                </div>
+            </div>
+        {% else %}
+            <!-- Interactive 5-Step Process Bar -->
+            <div class="order-progress-wrapper">
+                <div class="step-tracker">
+                    <!-- Step 1 -->
+                    <div class="step-node {% if order.step_progress >= 1 %}completed{% endif %}">
+                        <div class="step-icon"><i class="bi bi-file-earmark-text"></i></div>
+                        <div class="step-label">Order Placed</div>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="step-node {% if order.step_progress > 2 %}completed{% elif order.step_progress == 2 %}active{% endif %}">
+                        <div class="step-icon"><i class="bi bi-shield-check"></i></div>
+                        <div class="step-label">Confirmed</div>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="step-node {% if order.step_progress > 3 %}completed{% elif order.step_progress == 3 %}active{% endif %}">
+                        <div class="step-icon"><i class="bi bi-box-seam"></i></div>
+                        <div class="step-label">Processing</div>
+                    </div>
+                    <!-- Step 4 -->
+                    <div class="step-node {% if order.step_progress > 4 %}completed{% elif order.step_progress == 4 %}active{% endif %}">
+                        <div class="step-icon"><i class="bi bi-truck"></i></div>
+                        <div class="step-label">Shipped</div>
+                    </div>
+                    <!-- Step 5 -->
+                    <div class="step-node {% if order.step_progress == 5 %}completed{% endif %}">
+                        <div class="step-icon"><i class="bi bi-house-check"></i></div>
+                        <div class="step-label">Delivered</div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Details Grid -->
+    <div class="row g-4 no-print">
+        <!-- Order Items Breakdown -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3">Items in This Order</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product Details</th>
+                                <th>Unit Price</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ item.product_name }}</div>
+                                        {% if item.product %}
+                                            <a href="{{ item.product.get_absolute_url }}" class="small text-primary text-decoration-none">View Product Page</a>
+                                        {% endif %}
+                                    </td>
+                                    <td>₹{{ item.price }}</td>
+                                    <td class="text-center">{{ item.quantity }}</td>
+                                    <td class="text-end fw-bold">₹{{ item.subtotal }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end text-secondary">Subtotal:</td>
+                                <td class="text-end fw-semibold">₹{{ order.get_items_subtotal }}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end text-secondary">Shipping &amp; Handling:</td>
+                                <td class="text-end">
+                                    {% if order.shipping_fee == 0 %}<span class="badge bg-success">FREE</span>{% else %}₹{{ order.shipping_fee }}{% endif %}
+                                </td>
+                            </tr>
+                            <tr class="table-light">
+                                <td colspan="3" class="text-end fw-bold fs-5 text-dark">Order Total:</td>
+                                <td class="text-end fw-bold fs-5 text-primary">₹{{ order.total_amount }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping & Payment Cards -->
+        <div class="col-lg-4">
+            <!-- Shipping Info -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-geo-alt-fill text-primary me-2"></i>Shipping Address</h6>
+                <div class="fw-bold text-dark mb-1">{{ order.full_name }}</div>
+                <div class="text-muted small mb-1">{{ order.shipping_address }}</div>
+                <div class="text-muted small mb-2">{{ order.city }}, {{ order.state }} {{ order.postal_code }}</div>
+                <div class="small"><i class="bi bi-telephone me-1 text-secondary"></i> {{ order.phone }}</div>
+                <div class="small"><i class="bi bi-envelope me-1 text-secondary"></i> {{ order.email }}</div>
+            </div>
+
+            <!-- Payment Info -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-credit-card-fill text-primary me-2"></i>Payment Details</h6>
+                {% if payment %}
+                    <div class="d-flex justify-content-between small py-1 border-bottom">
+                        <span class="text-muted">Method:</span>
+                        <span class="fw-semibold">{{ payment.payment_method }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small py-1 border-bottom">
+                        <span class="text-muted">Status:</span>
+                        <span class="badge {{ payment.status_badge_class }}">{{ payment.payment_status }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small py-1">
+                        <span class="text-muted">Transaction ID:</span>
+                        <span class="font-monospace fw-bold text-dark">{{ payment.transaction_id }}</span>
+                    </div>
+                {% else %}
+                    <p class="small text-muted mb-0">No payment record associated.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Official Tax Invoice Breakdown -->
+    <div class="mt-4 pt-4 border-top">
+        <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-receipt text-primary me-2"></i>Official Tax Invoice</h5>
+            <button onclick="printInvoice()" class="btn btn-outline-primary rounded-pill btn-sm px-3">
+                <i class="bi bi-printer me-1"></i> Print / Download PDF
+            </button>
+        </div>
+        {% include 'orders/includes/invoice_card.html' %}
+    </div>
+</div>
+{% endblock %}

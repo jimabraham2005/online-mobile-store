@@ -1,0 +1,11 @@
+[tool.pyrefly]
+search-path = [
+    "backend",
+    "backend/apps"
+]
+python-interpreter-path = "venv/Scripts/python.exe"
+
+[tool.pyrefly.errors]
+missing-attribute = false
+untyped-import = false
+

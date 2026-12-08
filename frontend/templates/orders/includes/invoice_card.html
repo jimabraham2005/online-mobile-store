@@ -1,0 +1,186 @@
+<div class="card border shadow-sm rounded-4 p-4 p-md-5 bg-white invoice-box" id="invoiceCard">
+    <!-- Top Invoice Header -->
+    <div class="invoice-header d-flex flex-column flex-md-row justify-content-between align-items-start pb-4 border-bottom mb-4 gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="rounded-3 bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                    <i class="bi bi-phone-fill fs-5"></i>
+                </span>
+                <span class="fs-4 fw-bolder text-dark">Mobile<span class="text-primary">Hub</span></span>
+            </div>
+            <div class="fw-bold text-dark">MobileHub Retail Technologies India Pvt. Ltd.</div>
+            <div class="text-muted small">GSTIN: 29AABCU9603R1ZM &bull; CIN: U72900KA2026PTC089123</div>
+            <div class="text-muted small">Outer Ring Road, Bellandur, Bengaluru, Karnataka - 560103</div>
+            <div class="text-muted small">
+                <i class="bi bi-envelope me-1"></i>billing@mobilehub.store &bull; <i class="bi bi-telephone me-1"></i>1800-420-9999
+            </div>
+        </div>
+
+        <div class="text-md-end mt-2 mt-md-0">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 fw-bold text-uppercase fs-6 mb-2 d-inline-block">
+                Tax Invoice / Cash Receipt
+            </span>
+            <div class="fw-bolder fs-5 text-dark font-monospace mb-1">INV-{{ order.order_number }}</div>
+            <div class="text-secondary small"><strong>Order ID:</strong> {{ order.order_number }}</div>
+            <div class="text-secondary small"><strong>Invoice Date:</strong> {{ order.created_at|date:"F d, Y - H:i" }}</div>
+            <div class="text-secondary small"><strong>Place of Supply:</strong> {{ order.state }}, India</div>
+        </div>
+    </div>
+
+    <!-- Quick Meta Ribbon (Payment & Status) -->
+    <div class="row g-2 p-3 bg-light rounded-3 mb-4 text-center text-sm-start align-items-center border">
+        <div class="col-6 col-md-3">
+            <span class="text-muted d-block small text-uppercase fw-semibold">Payment Mode</span>
+            <strong class="text-dark small">{{ payment.payment_method|default:"Cash on Delivery" }}</strong>
+        </div>
+        <div class="col-6 col-md-3">
+            <span class="text-muted d-block small text-uppercase fw-semibold">Payment Status</span>
+            {% if payment.payment_status == 'Completed' %}
+                <span class="badge bg-success px-2 py-1"><i class="bi bi-check-circle me-1"></i>Paid</span>
+            {% elif 'Cash' in payment.payment_method or not payment %}
+                <span class="badge bg-warning text-dark px-2 py-1"><i class="bi bi-cash me-1"></i>Pay on Delivery</span>
+            {% else %}
+                <span class="badge bg-info text-dark px-2 py-1">{{ payment.payment_status|default:'Pending' }}</span>
+            {% endif %}
+        </div>
+        <div class="col-6 col-md-3">
+            <span class="text-muted d-block small text-uppercase fw-semibold">Transaction ID</span>
+            <span class="font-monospace text-dark small fw-bold">{{ payment.transaction_id|default:"COD-ON-DELIVERY" }}</span>
+        </div>
+        <div class="col-6 col-md-3 text-sm-end">
+            <span class="text-muted d-block small text-uppercase fw-semibold">Order Status</span>
+            <span class="badge {{ order.status_badge_class }} px-2 py-1">{{ order.status }}</span>
+        </div>
+    </div>
+
+    <!-- Billed To & Shipped To Grid -->
+    <div class="row g-4 mb-4">
+        <!-- Billed To -->
+        <div class="col-md-6">
+            <div class="p-3 border rounded-3 h-100 bg-white">
+                <div class="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom">
+                    <i class="bi bi-person-badge text-primary fs-5"></i>
+                    <h6 class="fw-bold text-dark text-uppercase mb-0 small">Billed To (Customer)</h6>
+                </div>
+                <div class="fw-bold text-dark fs-6">{{ order.full_name }}</div>
+                <div class="text-secondary small"><i class="bi bi-at text-muted"></i>Username: @{{ order.user.username }}</div>
+                <div class="text-secondary small"><i class="bi bi-envelope text-muted me-1"></i>{{ order.email }}</div>
+                <div class="text-secondary small"><i class="bi bi-telephone text-muted me-1"></i>{{ order.phone }}</div>
+            </div>
+        </div>
+
+        <!-- Shipped To -->
+        <div class="col-md-6">
+            <div class="p-3 border rounded-3 h-100 bg-white">
+                <div class="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom">
+                    <i class="bi bi-geo-alt-fill text-danger fs-5"></i>
+                    <h6 class="fw-bold text-dark text-uppercase mb-0 small">Shipped To (Delivery Destination)</h6>
+                </div>
+                <div class="fw-bold text-dark fs-6">{{ order.full_name }}</div>
+                <div class="text-secondary small">{{ order.shipping_address }}</div>
+                <div class="text-secondary small">{{ order.city }}, {{ order.state }} - {{ order.postal_code }}</div>
+                <div class="text-secondary small"><i class="bi bi-telephone text-muted me-1"></i>Contact: {{ order.phone }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Line Items Table -->
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered align-middle mb-0">
+            <thead class="table-light">
+                <tr class="text-secondary small text-uppercase">
+                    <th style="width: 45px;" class="text-center">#</th>
+                    <th>Ordered Smartphone Description</th>
+                    <th class="text-center" style="width: 110px;">HSN Code</th>
+                    <th class="text-center" style="width: 70px;">Qty</th>
+                    <th class="text-end" style="width: 130px;">Unit Price (₹)</th>
+                    <th class="text-end" style="width: 140px;">Total (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                    <tr>
+                        <td class="text-center text-muted fw-semibold">{{ forloop.counter }}</td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ item.product_name }}</div>
+                            <div class="text-muted small">Brand Authentic Device &bull; 1-Year Comprehensive Warranty</div>
+                        </td>
+                        <td class="text-center small font-monospace text-muted">8517 13 00</td>
+                        <td class="text-center fw-bold">{{ item.quantity }}</td>
+                        <td class="text-end font-monospace">₹{{ item.price }}</td>
+                        <td class="text-end font-monospace fw-bold text-dark">₹{{ item.subtotal }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Calculations & Grand Total Summary -->
+    <div class="row g-4 mb-4">
+        <!-- Notes & Policy on Left -->
+        <div class="col-md-7">
+            <div class="p-3 bg-light rounded-3 border h-100">
+                <h6 class="fw-bold text-dark small text-uppercase mb-2">
+                    <i class="bi bi-shield-check text-success me-1"></i> Warranty &amp; Return Terms
+                </h6>
+                <ul class="text-muted small ps-3 mb-2">
+                    <li>7-day replacement guarantee for any hardware defect or transit damage.</li>
+                    <li>Official brand warranty valid across all authorized service centers in India.</li>
+                    <li>Retain this invoice and original packaging for seamless warranty support.</li>
+                </ul>
+                {% if order.notes %}
+                    <div class="mt-2 pt-2 border-top small">
+                        <strong>Delivery Instructions:</strong> <span class="text-dark">{{ order.notes }}</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Price Totals on Right -->
+        <div class="col-md-5">
+            <div class="p-3 border rounded-3 bg-white">
+                <div class="d-flex justify-content-between small py-1 border-bottom">
+                    <span class="text-secondary">Subtotal (Items Total):</span>
+                    <span class="fw-semibold font-monospace">₹{{ order.get_items_subtotal }}</span>
+                </div>
+                <div class="d-flex justify-content-between small py-1 border-bottom">
+                    <span class="text-secondary">Shipping &amp; Handling:</span>
+                    <span>
+                        {% if order.shipping_fee == 0 %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">FREE Express</span>
+                        {% else %}
+                            <span class="font-monospace">₹{{ order.shipping_fee }}</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between small py-1 border-bottom text-muted">
+                    <span>Includes 18% GST:</span>
+                    <span class="font-monospace">₹{{ order.gst_amount }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center py-2 mt-1">
+                    <div>
+                        <span class="fs-6 fw-bold text-dark d-block">Grand Total:</span>
+                        <span class="text-muted small" style="font-size: 0.75rem;">(All Taxes Inclusive)</span>
+                    </div>
+                    <span class="fs-4 fw-bolder text-primary font-monospace">₹{{ order.total_amount }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Official Signature & Footer -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center pt-3 border-top gap-3">
+        <div>
+            <div class="text-muted small" style="font-size: 0.8rem;">
+                <i class="bi bi-cpu me-1"></i> Computer-generated tax invoice. No physical signature required.
+            </div>
+            <div class="text-muted small" style="font-size: 0.75rem;">
+                MobileHub E-Commerce Platform &bull; www.mobilehub.store
+            </div>
+        </div>
+        <div class="text-sm-end">
+            <div class="fw-bold text-dark small">Authorized Signatory</div>
+            <div class="small text-muted fst-italic">MobileHub Retail Technologies India Pvt. Ltd.</div>
+        </div>
+    </div>
+</div>

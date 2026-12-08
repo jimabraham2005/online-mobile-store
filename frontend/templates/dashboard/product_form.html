@@ -1,0 +1,169 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block title %}{{ title }} - MobileHub Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-2 pb-3 mb-4 border-bottom">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">{{ title }}</h2>
+        <p class="text-muted small mb-0">Fill in the smartphone details, hardware specifications, and inventory information.</p>
+    </div>
+    <div>
+        <a href="{% url 'dashboard:products' %}" class="btn btn-outline-secondary rounded-pill px-4 btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Products
+        </a>
+    </div>
+</div>
+
+<form method="POST" enctype="multipart/form-data" novalidate>
+    {% if form.errors %}
+    <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4" role="alert">
+        <strong><i class="bi bi-exclamation-triangle-fill me-1"></i> Please fix the following errors:</strong>
+        <ul class="mb-0 mt-2 ps-3">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    {% csrf_token %}
+    <div class="row g-4">
+        <!-- Main Product Information -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3">General Information</h5>
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label small fw-semibold text-secondary">Model Name *</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold text-secondary">Brand *</label>
+                        {{ form.brand }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Category *</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <label class="form-label small fw-semibold text-secondary">Price (₹) *</label>
+                        {{ form.price }}
+                        {% if form.price.errors %}<div class="text-danger small mt-1">{{ form.price.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <label class="form-label small fw-semibold text-secondary">Discount Price (₹)</label>
+                        {{ form.discount_price }}
+                        {% if form.discount_price.errors %}<div class="text-danger small mt-1">{{ form.discount_price.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold text-secondary">Description *</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hardware Specifications -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-cpu text-primary me-2"></i>Hardware &amp; Technical Specifications</h5>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Processor / Chipset</label>
+                        {{ form.processor }}
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <label class="form-label small fw-semibold text-secondary">RAM</label>
+                        {{ form.ram }}
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <label class="form-label small fw-semibold text-secondary">Storage</label>
+                        {{ form.storage }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Display</label>
+                        {{ form.display }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Camera System</label>
+                        {{ form.camera }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Battery &amp; Charging</label>
+                        {{ form.battery }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Operating System</label>
+                        {{ form.os }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Color(s)</label>
+                        {{ form.color }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Warranty Period</label>
+                        {{ form.warranty }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Options: Stock, Image, Visibility -->
+        <div class="col-lg-4">
+            <!-- Inventory Stock -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-box-seam text-primary me-2"></i>Inventory Stock</h6>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Initial / Current Stock (Units) *</label>
+                    {{ form.stock }}
+                    {% if form.stock.errors %}<div class="text-danger small mt-1">{{ form.stock.errors.0 }}</div>{% endif %}
+                    <div class="form-text small">Stock updates are logged automatically.</div>
+                </div>
+            </div>
+
+            <!-- Product Media Image -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-image text-primary me-2"></i>Product Image</h6>
+                {% if product and product.image %}
+                    <div class="text-center p-3 mb-3 bg-light rounded-3 border">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid" style="max-height: 140px; object-fit: contain;">
+                    </div>
+                {% endif %}
+                <div class="mb-2">
+                    {{ form.image }}
+                </div>
+                <div class="form-text small">Upload clear PNG/JPEG image on white or transparent background.</div>
+            </div>
+
+            <!-- Visibility & Status -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-toggle-on text-primary me-2"></i>Status &amp; Promotion</h6>
+                <div class="form-check form-switch mb-3">
+                    {{ form.is_active }}
+                    <label class="form-check-label fw-semibold small" for="{{ form.is_active.id_for_label }}">Active (Visible in Store)</label>
+                </div>
+                <div class="form-check form-switch mb-2">
+                    {{ form.is_featured }}
+                    <label class="form-check-label fw-semibold small" for="{{ form.is_featured.id_for_label }}">Featured on Homepage</label>
+                </div>
+            </div>
+
+            <!-- Save Action Button -->
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-lg rounded-3 fw-bold shadow-sm py-3">
+                    <i class="bi bi-save me-1"></i> Save Smartphone
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

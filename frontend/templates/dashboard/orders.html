@@ -1,0 +1,97 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block title %}Manage Orders - MobileHub Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-2 pb-3 mb-4 border-bottom">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Order Management &amp; Dispatch</h2>
+        <p class="text-muted small mb-0">Track all customer orders, update delivery statuses, and manage dispatch.</p>
+    </div>
+</div>
+
+<!-- Status Filters & Search -->
+<div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4">
+    <form method="GET" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="Search by order #, customer name, phone..." value="{{ query|default:'' }}">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <select name="status" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                {% for st, label in status_choices %}
+                    <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-dark btn-sm rounded-pill w-100">Filter</button>
+            <a href="{% url 'dashboard:orders' %}" class="btn btn-light border btn-sm rounded-pill">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Orders Table -->
+<div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td class="fw-bold text-dark">
+                            {{ order.order_number }}
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ order.full_name }}</div>
+                            <div class="small text-muted">{{ order.phone }}</div>
+                        </td>
+                        <td class="small text-muted">{{ order.created_at|date:"M d, Y H:i" }}</td>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ order.items.count }} items</span>
+                        </td>
+                        <td class="fw-bold text-primary">₹{{ order.total_amount }}</td>
+                        <td>
+                            {% if order.payment %}
+                                <span class="badge {{ order.payment.status_badge_class }} small">{{ order.payment.payment_status }}</span>
+                                <div class="small text-muted" style="font-size: 0.75rem;">{{ order.payment.payment_method|slice:":12" }}...</div>
+                            {% else %}
+                                <span class="badge bg-secondary small">None</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge {{ order.status_badge_class }}">{{ order.status }}</span>
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'dashboard:order_detail' order_number=order.order_number %}" class="btn btn-sm btn-primary rounded-pill px-3">
+                                Manage
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            No orders found matching the filter.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

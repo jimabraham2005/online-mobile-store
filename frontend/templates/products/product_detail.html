@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.brand }} {{ product.name }} - Specs, Price & Buy Online{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'products:home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}" class="text-decoration-none">Smartphones</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:category_products' slug=product.category.slug %}" class="text-decoration-none">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.brand }} {{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Main Product Card -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-5">
+        <div class="row g-5">
+            <!-- Product Image Showcase -->
+            <div class="col-lg-5 text-center">
+                <div class="rounded-4 p-4 d-flex align-items-center justify-content-center bg-light border position-relative" style="min-height: 380px;">
+                    <div class="position-absolute top-0 start-0 m-3 d-flex flex-column gap-2">
+                        {% if product.discount_price and product.discount_price < product.price %}
+                            <span class="badge bg-danger fs-6 px-3 py-2 rounded-pill">
+                                <i class="bi bi-tag-fill me-1"></i> Save {{ product.discount_percentage }}%
+                            </span>
+                        {% endif %}
+                        {% if product.is_featured %}
+                            <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">
+                                <i class="bi bi-award-fill me-1"></i> Featured
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid" style="max-height: 340px; object-fit: contain;">
+                    {% else %}
+                        <i class="bi bi-phone text-secondary" style="font-size: 8rem; opacity: 0.3;"></i>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Product Purchase Info & Highlights -->
+            <div class="col-lg-7">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-soft-primary px-3 py-1 text-uppercase fw-bold">{{ product.brand }}</span>
+                    <a href="{% url 'products:category_products' slug=product.category.slug %}" class="text-decoration-none small text-muted">
+                        <i class="bi bi-folder2 me-1"></i>{{ product.category.name }}
+                    </a>
+                </div>
+
+                <h2 class="fw-bold text-dark mb-3">{{ product.name }}</h2>
+
+                <!-- Price Section -->
+                <div class="d-flex align-items-baseline gap-3 mb-4">
+                    <span class="display-5 fw-bold text-dark">₹{{ product.get_effective_price }}</span>
+                    {% if product.discount_price and product.discount_price < product.price %}
+                        <span class="fs-4 text-muted text-decoration-line-through">₹{{ product.price }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Stock Status Indicator -->
+                <div class="mb-4">
+                    {% if product.stock > 0 %}
+                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill {% if product.is_low_stock %}bg-soft-warning{% else %}bg-soft-success{% endif %} fw-semibold small">
+                            <i class="bi {% if product.is_low_stock %}bi-exclamation-circle-fill{% else %}bi-check-circle-fill{% endif %}"></i>
+                            {% if product.is_low_stock %}
+                                Only {{ product.stock }} unit{{ product.stock|pluralize }} remaining in stock - order soon!
+                            {% else %}
+                                In Stock ({{ product.stock }} units ready to ship)
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-soft-danger fw-semibold small text-danger">
+                            <i class="bi bi-x-circle-fill"></i> No Stock Available
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Short Highlights Grid -->
+                <div class="row g-2 mb-4">
+                    {% if product.processor %}
+                        <div class="col-sm-6">
+                            <div class="border rounded-3 p-2 d-flex align-items-center gap-2">
+                                <i class="bi bi-cpu text-primary fs-5"></i>
+                                <div class="small">
+                                    <span class="text-muted d-block">Chipset:</span>
+                                    <strong class="text-dark">{{ product.processor }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if product.camera %}
+                        <div class="col-sm-6">
+                            <div class="border rounded-3 p-2 d-flex align-items-center gap-2">
+                                <i class="bi bi-camera text-primary fs-5"></i>
+                                <div class="small">
+                                    <span class="text-muted d-block">Camera:</span>
+                                    <strong class="text-dark">{{ product.camera }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if product.battery %}
+                        <div class="col-sm-6">
+                            <div class="border rounded-3 p-2 d-flex align-items-center gap-2">
+                                <i class="bi bi-battery-charging text-primary fs-5"></i>
+                                <div class="small">
+                                    <span class="text-muted d-block">Battery:</span>
+                                    <strong class="text-dark">{{ product.battery }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if product.display %}
+                        <div class="col-sm-6">
+                            <div class="border rounded-3 p-2 d-flex align-items-center gap-2">
+                                <i class="bi bi-aspect-ratio text-primary fs-5"></i>
+                                <div class="small">
+                                    <span class="text-muted d-block">Display:</span>
+                                    <strong class="text-dark">{{ product.display }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Add to Cart & Wishlist Actions -->
+                <div class="mb-4">
+                    {% if user.is_staff %}
+                        <!-- Admin View: Read-only notice -->
+                        <div class="alert alert-info border-0 rounded-3 py-3 d-flex align-items-center gap-2 mb-0">
+                            <i class="bi bi-shield-check fs-5"></i>
+                            <div>
+                                <strong>Admin View</strong> — You are viewing this product as an administrator. Shopping actions are disabled.
+                                <a href="{% url 'dashboard:home' %}" class="btn btn-sm btn-primary ms-3 rounded-pill">
+                                    <i class="bi bi-speedometer2 me-1"></i> Back to Dashboard
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        {% if product.stock > 0 %}
+                            <form action="{% url 'cart:add_to_cart' product_id=product.id %}" method="POST" class="mb-3">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-auto">
+                                        <label class="form-label small fw-semibold text-secondary mb-1">Quantity:</label>
+                                        <div class="input-group" style="width: 130px;">
+                                            <button class="btn btn-outline-secondary qty-btn" type="button" data-action="decrease">-</button>
+                                            <input type="number" name="quantity" class="form-control text-center qty-input fw-bold" value="1" min="1" max="{{ product.stock }}" readonly>
+                                            <button class="btn btn-outline-secondary qty-btn" type="button" data-action="increase">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label d-none d-sm-block mb-1">&nbsp;</label>
+                                        <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2">
+                                            <i class="bi bi-cart3 fs-5"></i> Add to Shopping Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        {% else %}
+                            <div class="alert alert-danger py-3 mb-3 d-flex align-items-center gap-2">
+                                <i class="bi bi-x-circle-fill fs-5"></i>
+                                <div>
+                                    <strong>No Stock:</strong> This smartphone is currently sold out and out of stock.
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Wishlist Toggle Form -->
+                        <form action="{% url 'products:toggle_wishlist' product_id=product.id %}" method="POST" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn {% if product.id in user_wishlist_ids %}btn-danger{% else %}btn-outline-danger{% endif %} w-100 rounded-3 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-sm">
+                                {% if product.id in user_wishlist_ids %}
+                                    <i class="bi bi-heart-fill"></i> Saved in Your Wishlist (Click to remove)
+                                {% else %}
+                                    <i class="bi bi-heart"></i> Save to Wishlist
+                                {% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <!-- Guarantee badges -->
+                <div class="d-flex flex-wrap gap-4 pt-3 border-top small text-muted">
+                    <div><i class="bi bi-shield-check text-success me-1"></i> {{ product.warranty|default:'1-Year Official Warranty' }}</div>
+                    <div><i class="bi bi-truck text-primary me-1"></i> Free Shipping on orders > ₹10,000</div>
+                    <div><i class="bi bi-lock-fill text-dark me-1"></i> Safe Demo Checkout</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Specifications Table & Description Tabs -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-5">
+        <ul class="nav nav-pills mb-4" id="pills-tab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold px-4 rounded-pill" id="pills-specs-tab" data-bs-toggle="pill" data-bs-target="#pills-specs" type="button" role="tab">
+                    <i class="bi bi-sliders me-2"></i>Full Technical Specifications
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold px-4 rounded-pill" id="pills-desc-tab" data-bs-toggle="pill" data-bs-target="#pills-desc" type="button" role="tab">
+                    <i class="bi bi-file-text me-2"></i>Overview &amp; Description
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="pills-tabContent">
+            <!-- Full Specs Table -->
+            <div class="tab-pane fade show active" id="pills-specs" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle specs-table">
+                        <tbody>
+                            <tr>
+                                <th><i class="bi bi-phone me-2 text-primary"></i>Model Name</th>
+                                <td class="fw-semibold">{{ product.name }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="bi bi-building me-2 text-primary"></i>Brand</th>
+                                <td>{{ product.brand }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="bi bi-cpu me-2 text-primary"></i>Processor / Chipset</th>
+                                <td>{{ product.processor|default:'Not specified' }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="bi bi-memory me-2 text-primary"></i>RAM</th>
+                                <td>{{ product.ram|default:'Not specified' }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="bi bi-device-hdd me-2 text-primary"></i>Internal Storage</th>
+                                <td>{{ product.storage|default:'Not specified' }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="bi bi-aspect-ratio me-2 text-primary"></i>Display</th>
+                                <td>{{ product.display|default:'Not specified' }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="bi bi-camera me-2 text-primary"></i>Camera System</th>
+                                <td>{{ product.camera|default:'Not specified' }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="bi bi-battery-charging me-2 text-primary"></i>Battery &amp; Charging</th>
+                                <td>{{ product.battery|default:'Not specified' }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="bi bi-terminal me-2 text-primary"></i>Operating System</th>
+                                <td>{{ product.os|default:'Not specified' }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="bi bi-palette me-2 text-primary"></i>Color Options</th>
+                                <td>{{ product.color|default:'Standard Edition' }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="bi bi-shield-check me-2 text-primary"></i>Warranty</th>
+                                <td>{{ product.warranty }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Description Tab -->
+            <div class="tab-pane fade" id="pills-desc" role="tabpanel">
+                <div class="p-3 fs-6 text-secondary" style="line-height: 1.8;">
+                    {{ product.description|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related_products %}
+        <div class="mb-5">
+            <h4 class="fw-bold text-dark mb-4">Similar Smartphones in {{ product.category.name }}</h4>
+            <div class="row g-4">
+                {% for item in related_products %}
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="product-card">
+                            <div class="product-img-wrapper">
+                                {% if item.image %}
+                                    <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+                                {% else %}
+                                    <i class="bi bi-phone text-secondary" style="font-size: 4rem; opacity: 0.3;"></i>
+                                {% endif %}
+                            </div>
+                            <div class="product-body">
+                                <div class="product-brand">{{ item.brand }}</div>
+                                <a href="{{ item.get_absolute_url }}" class="product-title">{{ item.name }}</a>
+                                <div class="product-price-section d-flex justify-content-between align-items-center">
+                                    <span class="price-current">₹{{ item.get_effective_price }}</span>
+                                    <a href="{{ item.get_absolute_url }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                        View
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

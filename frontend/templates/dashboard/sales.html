@@ -1,0 +1,93 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block title %}Sales Analytics - MobileHub Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-2 pb-3 mb-4 border-bottom">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Sales &amp; Revenue Analytics</h2>
+        <p class="text-muted small mb-0">Financial performance metrics, brand distribution, and order status fulfillment rates.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="kpi-card">
+            <div class="text-secondary small fw-semibold text-uppercase">Gross Store Sales</div>
+            <div class="fs-2 fw-bold text-success mt-1">₹{{ total_revenue }}</div>
+            <div class="small text-muted mt-1">Total revenue generated across all non-cancelled orders</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="kpi-card">
+            <div class="text-secondary small fw-semibold text-uppercase">Completed &amp; Delivered Revenue</div>
+            <div class="fs-2 fw-bold text-primary mt-1">₹{{ delivered_revenue }}</div>
+            <div class="small text-muted mt-1">Fulfilled orders delivered safely to customers</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Orders Status Distribution -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Orders by Fulfillment Status</h5>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Status</th>
+                            <th class="text-end">Orders Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in orders_by_status %}
+                            <tr>
+                                <td>
+                                    <span class="badge {% if item.status == 'Delivered' %}bg-success{% elif item.status == 'Cancelled' %}bg-danger{% elif item.status == 'Pending' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+                                        {{ item.status }}
+                                    </span>
+                                </td>
+                                <td class="text-end fw-bold">{{ item.count }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2" class="text-center py-3 text-muted">No orders data yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Brands by Revenue -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-trophy-fill text-warning me-2"></i>Top Brands by Sales</h5>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Brand</th>
+                            <th class="text-center">Units Sold</th>
+                            <th class="text-end">Total Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in top_brands %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ b.product__brand }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border">{{ b.total_units }} units</span>
+                                </td>
+                                <td class="text-end fw-bold text-success">₹{{ b.total_sales }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center py-3 text-muted">No brand sales data yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results for "{{ query }}" - Online Mobile Store{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'products:home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}" class="text-decoration-none">Smartphones</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Search: "{{ query }}"</li>
+        </ol>
+    </nav>
+
+    <!-- Search Header -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div>
+                <h3 class="fw-bold text-dark mb-1">
+                    Search Results for <span class="text-primary">"{{ query }}"</span>
+                </h3>
+                <p class="text-muted small mb-0">Found {{ total_count }} matching smartphones</p>
+            </div>
+            <div>
+                <a href="{% url 'products:product_list' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    View All Phones
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Grid -->
+    <div class="row g-4">
+        {% for product in page_obj %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="product-card">
+                    <div class="product-img-wrapper">
+                        <div class="product-badges">
+                            {% if product.stock <= 0 %}
+                                <span class="badge bg-danger">No Stock</span>
+                            {% elif product.is_low_stock %}
+                                <span class="badge bg-warning text-dark">Only {{ product.stock }} left</span>
+                            {% else %}
+                                <span class="badge bg-success text-white">{{ product.stock }} in stock</span>
+                            {% endif %}
+                        </div>
+
+                        <form action="{% url 'products:toggle_wishlist' product_id=product.id %}" method="POST" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn-wishlist-toggle {% if product.id in user_wishlist_ids %}active{% endif %}" title="{% if product.id in user_wishlist_ids %}Remove from Wishlist{% else %}Save to Wishlist{% endif %}">
+                                <i class="bi {% if product.id in user_wishlist_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                            </button>
+                        </form>
+
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                            <i class="bi bi-phone text-secondary" style="font-size: 5rem; opacity: 0.3;"></i>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-body">
+                        <div class="product-brand">{{ product.brand }}</div>
+                        <a href="{{ product.get_absolute_url }}" class="product-title">{{ product.name }}</a>
+
+                        <div class="specs-chips">
+                            {% if product.storage %}<span class="spec-chip">{{ product.storage }}</span>{% endif %}
+                            {% if product.ram %}<span class="spec-chip">{{ product.ram }} RAM</span>{% endif %}
+                            {% if product.camera %}<span class="spec-chip">{{ product.camera|slice:":12" }}</span>{% endif %}
+                        </div>
+
+                        <div class="product-price-section d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="price-current">₹{{ product.get_effective_price }}</span>
+                                {% if product.discount_price and product.discount_price < product.price %}
+                                    <span class="price-old">₹{{ product.price }}</span>
+                                {% endif %}
+                            </div>
+                            {% if product.stock > 0 %}
+                                {% if not user.is_staff %}
+                                <form action="{% url 'cart:add_to_cart' product_id=product.id %}" method="POST" class="m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="1">
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn btn-sm btn-primary rounded-circle" style="width: 36px; height: 36px;" title="Add to Cart">
+                                        <i class="bi bi-cart-plus"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            {% else %}
+                                <button class="btn btn-sm btn-light border rounded-circle text-muted" disabled style="width: 36px; height: 36px;" title="No Stock Available">
+                                    <i class="bi bi-slash-circle"></i>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                    <div class="text-muted mb-3" style="font-size: 3.5rem;">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark mb-2">No matching phones found</h4>
+                    <p class="text-muted small mb-4">We couldn't find any phone matching "{{ query }}". Try searching for brand names like Apple, Samsung, Google, or features like OLED, 128GB.</p>
+                    <div>
+                        <a href="{% url 'products:product_list' %}" class="btn btn-primary rounded-pill px-4">
+                            Browse All Smartphones
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?q={{ query }}&page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?q={{ query }}&page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?q={{ query }}&page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

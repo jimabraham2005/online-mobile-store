@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Shopping Cart - Online Mobile Store{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'products:home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}" class="text-decoration-none">Smartphones</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Shopping Cart</li>
+        </ol>
+    </nav>
+
+    <h2 class="fw-bold text-dark mb-4">Your Shopping Cart</h2>
+
+    {% if items %}
+        <div class="row g-4">
+            <!-- Items Table -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-3">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="min-width: 250px;">Product</th>
+                                    <th>Price</th>
+                                    <th style="min-width: 140px;">Quantity</th>
+                                    <th>Subtotal</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="rounded-3 bg-light p-2 border text-center" style="width: 70px; height: 70px;">
+                                                    {% if item.product.image %}
+                                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="img-fluid" style="max-height: 54px; object-fit: contain;">
+                                                    {% else %}
+                                                        <i class="bi bi-phone fs-2 text-muted"></i>
+                                                    {% endif %}
+                                                </div>
+                                                <div>
+                                                    <span class="small text-muted text-uppercase fw-bold">{{ item.product.brand }}</span>
+                                                    <a href="{{ item.product.get_absolute_url }}" class="fw-bold text-dark text-decoration-none d-block">
+                                                        {{ item.product.name }}
+                                                    </a>
+                                                    {% if item.product.stock <= 0 %}
+                                                        <span class="badge bg-danger small">No Stock Available</span>
+                                                    {% elif item.product.stock <= 5 %}
+                                                        <span class="badge bg-warning text-dark small">Only {{ item.product.stock }} left in stock</span>
+                                                    {% else %}
+                                                        <span class="badge bg-success small">{{ item.product.stock }} in stock</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="fw-semibold">
+                                            ₹{{ item.product.get_effective_price }}
+                                        </td>
+                                        <td>
+                                            <form action="{% url 'cart:update_cart_item' item_id=item.id %}" method="POST" class="d-flex align-items-center gap-1 m-0">
+                                                {% csrf_token %}
+                                                <div class="input-group input-group-sm" style="width: 115px;">
+                                                    <button class="btn btn-outline-secondary" type="submit" name="action" value="decrease">-</button>
+                                                    <input type="text" class="form-control text-center fw-bold" value="{{ item.quantity }}" readonly>
+                                                    <button class="btn btn-outline-secondary" type="submit" name="action" value="increase" {% if item.quantity >= item.product.stock %}disabled title="Maximum available in stock reached"{% endif %}>+</button>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <td class="fw-bold text-primary">
+                                            ₹{{ item.get_subtotal }}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'cart:remove_cart_item' item_id=item.id %}" 
+                                               class="btn btn-sm btn-outline-danger border-0 rounded-circle delete-confirm-trigger" 
+                                               title="Remove item" 
+                                               data-item-name="{{ item.product.brand }} {{ item.product.name }}"
+                                               data-action-type="cart">
+                                                <i class="bi bi-trash3"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{% url 'products:product_list' %}" class="btn btn-outline-secondary rounded-pill px-4">
+                        <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+
+            <!-- Order Summary Card -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-sidebar-card">
+                    <h5 class="fw-bold text-dark mb-3">Order Summary</h5>
+
+                    <!-- Free shipping indicator -->
+                    {% if cart.get_subtotal < 500 %}
+                        <div class="alert alert-info py-2 px-3 small mb-3">
+                            <i class="bi bi-info-circle me-1"></i> Add <strong>₹{{ 10000|add:"-0"|floatformat:2 }}</strong> more to get <strong>FREE Express Shipping</strong>!
+                        </div>
+                    {% else %}
+                        <div class="alert alert-success py-2 px-3 small mb-3">
+                            <i class="bi bi-check-circle-fill me-1"></i> You have qualified for <strong>FREE Express Delivery</strong>!
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between small py-2 border-bottom">
+                        <span class="text-secondary">Subtotal ({{ cart.get_total_quantity }} items):</span>
+                        <span class="fw-bold">₹{{ cart.get_subtotal }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small py-2 border-bottom">
+                        <span class="text-secondary">Shipping &amp; Handling:</span>
+                        <span>
+                            {% if cart.get_shipping_fee == 0 %}
+                                <span class="badge bg-success">FREE</span>
+                            {% else %}
+                                ₹{{ cart.get_shipping_fee }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between py-3 mb-3">
+                        <span class="fs-5 fw-bold text-dark">Estimated Total:</span>
+                        <span class="fs-4 fw-bold text-primary">₹{{ cart.get_total_price }}</span>
+                    </div>
+
+                    {% if has_out_of_stock %}
+                        <div class="alert alert-danger py-2 px-3 small mb-3">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Some items in your cart have no stock available. Please adjust your cart.
+                        </div>
+                        <button class="btn btn-secondary w-100 py-3 rounded-3 fw-bold shadow-sm" disabled>
+                            <i class="bi bi-exclamation-octagon me-1"></i> Cannot Checkout (No Stock)
+                        </button>
+                    {% else %}
+                        <a href="{% url 'orders:checkout' %}" class="btn btn-primary w-100 py-3 rounded-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2">
+                            Proceed to Checkout <i class="bi bi-arrow-right"></i>
+                        </a>
+                    {% endif %}
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted"><i class="bi bi-shield-lock-fill text-success me-1"></i> 100% Encrypted &amp; Secure Checkout</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Empty Cart -->
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+            <div class="rounded-circle bg-soft-primary p-4 d-inline-flex mx-auto mb-3 text-primary">
+                <i class="bi bi-cart-x fs-1"></i>
+            </div>
+            <h3 class="fw-bold text-dark mb-2">Your Cart is Currently Empty</h3>
+            <p class="text-muted small mb-4">You haven't added any smartphones to your shopping cart yet.</p>
+            <div>
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg rounded-pill px-5 fw-semibold shadow-sm">
+                    <i class="bi bi-phone me-2"></i> Browse Smartphones
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
